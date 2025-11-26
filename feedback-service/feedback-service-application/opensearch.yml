@@ -1,0 +1,4 @@
+plugins.security.disabled: true # ev-only: do not use plugins.security.disabled: true in production.
+network.host: 0.0.0.0
+discovery.type: single-node
+cluster.name: opensearch-dev

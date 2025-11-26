@@ -1,0 +1,48 @@
+services:
+  feedback-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: feedback-service
+    ports:
+      - "8080:8080"
+    depends_on:
+      - opensearch
+    networks:
+      - opensearch-net
+    restart: unless-stopped
+
+  opensearch:
+    image: opensearchproject/opensearch:2.19.0
+    container_name: opensearch
+    environment:
+      - "OPENSEARCH_JAVA_OPTS=-Xms512m -Xmx512m"
+      - "OPENSEARCH_INITIAL_ADMIN_PASSWORD=Wreckit2000$"
+      - "discovery.type=single-node"
+    volumes:
+      - opensearch-data:/usr/share/opensearch/data
+      - ./opensearch.yml:/usr/share/opensearch/config/opensearch.yml:ro
+    ports:
+      - "9200:9200"
+      - "9600:9600"
+    networks:
+      - opensearch-net
+    restart: unless-stopped
+
+  opensearch-dashboards:
+    image: opensearchproject/opensearch-dashboards:2.19.0
+    container_name: opensearch-dashboards
+    environment:
+      - 'OPENSEARCH_HOSTS=["http://opensearch:9200"]'
+      - "DISABLE_SECURITY_DASHBOARDS_PLUGIN=true"
+    ports:
+      - "5601:5601"
+    networks:
+      - opensearch-net
+    restart: unless-stopped
+
+volumes:
+  opensearch-data:
+
+networks:
+  opensearch-net:
